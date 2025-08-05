@@ -1,0 +1,68 @@
+-- ✅ Walvy Community - Universal Loader
+-- By Walvy
+
+local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
+
+--// Data Table
+local scriptUrls = {
+    [109983668079237] = "leak%3Dyatim", -- Steal a Brainrot main
+    [96342491571673]  = "leak%3Dyatim", -- contoh ID lain
+}
+
+local gameIds = {
+    ["7709344486"] = "leak%3Dyatim" -- GameId mapping
+}
+
+--// Function: Show Notification
+local function notify(title, text, duration)
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title = title,
+            Text = text,
+            Duration = duration or 6
+        })
+    end)
+end
+
+--// Loader Logic
+local placeId = game.PlaceId
+local gameId  = tostring(game.GameId)
+
+local scriptFile = scriptUrls[placeId] or gameIds[gameId]
+
+if scriptFile then
+    local url = "https://raw.githubusercontent.com/Walvy404/newinimah/refs/heads/main/" .. scriptFile
+    local success, response = pcall(function()
+        return game:HttpGet(url)
+    end)
+
+    if success and response then
+        local loadSuccess, loadError = pcall(function()
+            loadstring(response)()
+        end)
+        if loadSuccess then
+            notify("Walvy Community", "Script loaded successfully!", 8)
+            print("[Walvy Community] Loaded script:", scriptFile)
+        else
+            warn("[Walvy Community] Error running script:", loadError)
+            notify("Walvy Community", "Error running script, check console.", 8)
+        end
+    else
+        warn("[Walvy Community] Failed to fetch script from:", url)
+        notify("Walvy Community", "Failed to fetch script, check console.", 8)
+    end
+else
+    -- Jika ID tidak ditemukan
+    local idInfo = "PlaceId: " .. placeId .. " | GameId: " .. gameId
+    warn("[Walvy Community] Game not supported. " .. idInfo)
+    notify("Walvy Community", "Unsupported game!\n" .. idInfo, 12)
+
+    -- Copy ke clipboard kalau executor mendukung
+    if setclipboard then
+        setclipboard(idInfo)
+        print("[Walvy Community] IDs copied to clipboard:", idInfo)
+    else
+        print("[Walvy Community] setclipboard not supported on this executor.")
+    end
+end
